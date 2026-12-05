@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets & environment
+.env
+.env.*
+
+# Large data & caches
+data/raw/
+data/processed/
+data/zenodo_release/
+figures/
+
+# OS
+.DS_Store

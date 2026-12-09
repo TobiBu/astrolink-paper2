@@ -134,7 +134,6 @@ def make_fig2(df: pd.DataFrame, gold_set: set[str], frontier_set: set[str]) -> d
     ax.set_ylabel("Quality-filtered spectroscopic [Fe/H] (dex)")
     ax.set_title(f"(a) Spectroscopic vs. SHBoost metallicity ($N={len(sub_fe)}$)")
     ax.legend(loc="lower right", frameon=True, framealpha=0.88)
-    ax.grid(alpha=0.22)
 
     # ------------------------------------------------------------------
     # Panel (b): 6D Kinematic Coherence (ALL 266 clusters with >= 3 RVs)
@@ -199,7 +198,6 @@ def make_fig2(df: pd.DataFrame, gold_set: set[str], frontier_set: set[str]) -> d
     ax.set_ylabel(r"Spectroscopic RV dispersion $\sigma_{\rm RV}$ ($\mathrm{km\,s^{-1}}$)")
     ax.set_title(f"(b) 6D kinematic coherence ($N={len(sub_rv)}$ w/ $\\geq 3$ RVs)")
     ax.legend(loc="lower right", frameon=True, framealpha=0.88, fontsize=7.8)
-    ax.grid(alpha=0.22, which="both")
 
     # ------------------------------------------------------------------
     # Panel (c): MIST Age vs. Galactocentric Radius across ALL 597 isolated Tier 1+2 MW candidates
@@ -264,7 +262,6 @@ def make_fig2(df: pd.DataFrame, gold_set: set[str], frontier_set: set[str]) -> d
     ax.set_ylabel("MIST isochrone age (Gyr)")
     ax.set_title(f"(c) Age vs. $R_G$ across all {len(sub_iso)} isolated candidates")
     ax.legend(loc="lower right", frameon=True, framealpha=0.88, fontsize=7.8)
-    ax.grid(alpha=0.22, which="both")
 
     out_png = FIGS / "dr3_spectroscopic_validation.png"
     fig.savefig(out_png, bbox_inches="tight")
@@ -428,7 +425,6 @@ def make_mass_functions_appendix_fig(
     ax.set_ylabel(r"$\mathrm{d}N / \mathrm{d}\log_{10} M_{\rm est}$")
     ax.set_title("(a) Full AstroLink vs. uncatalogued cluster MF")
     ax.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.6)
-    ax.grid(alpha=0.22, which="both")
 
     # Panel (b): Stacked Stellar PDMF
     ax = axes[1]
@@ -489,7 +485,6 @@ def make_mass_functions_appendix_fig(
     ax.set_ylabel(r"Normalised PDMF $(1/N)\,\mathrm{d}N / \mathrm{d}\log_{10} m$")
     ax.set_title("(b) Stacked stellar present-day mass function")
     ax.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.8, ncol=1)
-    ax.grid(alpha=0.22, which="both")
 
     # Panel (c): Cluster Mass vs Isochrone Distance (Malmquist completeness envelope)
     ax = axes[2]
@@ -538,7 +533,6 @@ def make_mass_functions_appendix_fig(
     ax.set_ylabel(r"Estimated visible cluster mass $M_{\rm est}$ ($M_\odot$)")
     ax.set_title("(c) Visible cluster mass vs. distance")
     ax.legend(loc="upper left", frameon=True, framealpha=0.88, fontsize=7.8)
-    ax.grid(alpha=0.22, which="both")
 
     out_png = FIGS / "dr3_vetted_mass_functions.png"
     fig.savefig(out_png, bbox_inches="tight")

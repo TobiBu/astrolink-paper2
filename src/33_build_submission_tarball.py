@@ -42,6 +42,30 @@ REQUIRED_ROOT_FILES = [
 ]
 
 FIG_RE = re.compile(r"(\\includegraphics(?:\[[^\]]*\])?\{)([^}]+)(\})")
+INPUT_RE = re.compile(r"\\input\{([^}]+)\}")
+
+
+def collect_referenced_tex(root_tex: Path) -> list[Path]:
+    """Recursively collect all \\input-referenced .tex files under PAPER_DIR (ignoring commented lines)."""
+    found: list[Path] = []
+    seen: set[Path] = set()
+    queue = [root_tex]
+    while queue:
+        cur = queue.pop(0)
+        if cur in seen or not cur.exists():
+            continue
+        seen.add(cur)
+        found.append(cur)
+        for line in cur.read_text().splitlines():
+            code = line.split("%", 1)[0]
+            for rel in INPUT_RE.findall(code):
+                rel_p = Path(rel)
+                if rel_p.suffix != ".tex":
+                    rel_p = rel_p.with_suffix(".tex")
+                target = (PAPER_DIR / rel_p).resolve()
+                if target not in seen:
+                    queue.append(target)
+    return found
 
 
 def collect_referenced_figures(tex_files: list[Path]) -> list[str]:
@@ -65,15 +89,14 @@ def stage_submission(stage_dir: Path, compress_png_mb: float | None) -> tuple[li
             raise FileNotFoundError(f"Required submission file missing: {src}")
         shutil.copy2(src, stage_dir / fname)
 
-    for sub in ("sections", "tables"):
-        dst_sub = stage_dir / sub
-        dst_sub.mkdir(parents=True, exist_ok=True)
-        for tf in sorted((PAPER_DIR / sub).glob("*.tex")):
-            shutil.copy2(tf, dst_sub / tf.name)
-
-    staged_tex = [stage_dir / "main.tex"]
-    staged_tex.extend(sorted((stage_dir / "sections").glob("*.tex")))
-    staged_tex.extend(sorted((stage_dir / "tables").glob("*.tex")))
+    ref_tex_src = collect_referenced_tex(PAPER_DIR / "main.tex")
+    staged_tex: list[Path] = []
+    for src_tf in ref_tex_src:
+        rel = src_tf.relative_to(PAPER_DIR.resolve())
+        dst_tf = stage_dir / rel
+        dst_tf.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_tf, dst_tf)
+        staged_tex.append(dst_tf)
 
     ref_figs = collect_referenced_figures(staged_tex)
     dst_fig = stage_dir / "figures"

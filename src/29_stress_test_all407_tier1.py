@@ -373,7 +373,6 @@ def make_all407_diagnostic_plot(st_df: pd.DataFrame) -> None:
     ax.set_ylabel(r"Exact elliptical 5D contrast $\Sigma_{\rm core,ell}/\Sigma_{\rm field,5D}$ ($G \leq G_{75}$)")
     ax.set_title(f"(a) Exact local 5D contrast vs. CMD significance ($N={len(st_df)}$)")
     ax.legend(loc="lower right", frameon=True, framealpha=0.9, fontsize=7.6)
-    ax.grid(alpha=0.22, which="both")
 
     # (b) Expected contamination vs p_CMD
     ax = axes[0, 1]
@@ -393,7 +392,6 @@ def make_all407_diagnostic_plot(st_df: pd.DataFrame) -> None:
     ax.set_xlabel(r"Empirical local-field CMD permutation $p_{\rm CMD}$")
     ax.set_ylabel(r"Exact 5D core field contamination $f_{\rm contam}$ ($G \leq G_{75}$)")
     ax.set_title("(b) Core contamination vs. CMD permutation probability")
-    ax.grid(alpha=0.22, which="both")
 
     # (c) Parallax-matched Dust-Window Null Test
     ax = axes[1, 0]
@@ -434,7 +432,6 @@ def make_all407_diagnostic_plot(st_df: pd.DataFrame) -> None:
     ax.set_xlabel(r"Exact elliptical 5D contrast $\Sigma_{\rm core,ell}/\Sigma_{\rm field,5D}$ ($G \leq G_{75}$)")
     ax.set_ylabel(r"Parallax-matched extinction offset $\Delta A_G$ (mag)")
     ax.set_title("(c) Parallax-matched dust-window null test")
-    ax.grid(alpha=0.22, which="both")
 
     # (d) 6D Azimuthal velocity V_phi vs R_G
     ax = axes[1, 1]
@@ -467,7 +464,6 @@ def make_all407_diagnostic_plot(st_df: pd.DataFrame) -> None:
     ax.set_ylabel(r"Azimuthal velocity $V_\phi$ ($\mathrm{km\,s^{-1}}$)")
     ax.set_title(f"(d) 6D Galactic kinematics ($N={len(s6)}$ clusters w/ RV)")
     ax.legend(loc="lower right", frameon=True, framealpha=0.9, fontsize=7.8)
-    ax.grid(alpha=0.22)
 
     out_png = FIG_DIR / "dr3_stress_test_diagnostics.png"
     fig.savefig(out_png, bbox_inches="tight")

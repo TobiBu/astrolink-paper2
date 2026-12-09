@@ -23,6 +23,7 @@ import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
 from matplotlib.patches import Ellipse
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 import pandas as pd
 import unxt as u
@@ -38,12 +39,12 @@ K_G = 0.789
 K_BPRP = 0.413
 
 SHOWCASE_6 = [
-    ("1-4879", "Nearby 6D cluster (broad CMD)"),
-    ("1-2950", "Elongated filament (b/a=0.28)"),
-    ("1-4815", "Elongated group (b/a=0.44)"),
-    ("1-4831", "High-|b| 8.9 Gyr Track B"),
-    ("1-5293", "High-|b| cold 6D group"),
-    ("1-3718", "Single-star KCS20 overlap"),
+    ("1-4879", "Nearby 6D (broad CMD)"),
+    ("1-2950", "Filament (b/a=0.28)"),
+    ("1-4815", "Elongated (b/a=0.44)"),
+    ("1-4831", "8.9 Gyr Track B"),
+    ("1-5293", "High-|b| 6D group"),
+    ("1-3718", "1-star KCS20 overlap"),
 ]
 
 
@@ -234,21 +235,21 @@ def main() -> None:
     print("=== DR4 6D GALAX ORBITS FOR 6 SHOWCASE EXTENDED / BOUNDARY SYSTEMS ===")
     print(orb_df[["cluster_id", "category", "d_kpc", "n_rv4_q10", "rv4_med", "rv4_mad", "vtan4_kms", "r_peri_kpc", "r_apo_kpc", "ecc", "z_max_kpc", "L_Z_pro_kpckms"]].to_string(index=False))
 
-    # Build 6 x 3 figure matching Figs. 6 & 7 styling
+    # Build 6 x 3 figure tuned for crisp single-column A&A legibility
     nrows = len(SHOWCASE_6)
     fig, axes = plt.subplots(
         nrows,
         3,
-        figsize=(9.5, 3.02 * nrows),
-        dpi=175,
+        figsize=(6.4, 2.08 * nrows),
+        dpi=220,
         gridspec_kw={
-            "width_ratios": [1.0, 1.0, 1.55],
-            "left": 0.06,
+            "width_ratios": [1.0, 1.0, 1.38],
+            "left": 0.08,
             "right": 0.99,
             "top": 0.985,
-            "bottom": 0.025,
-            "wspace": 0.25,
-            "hspace": 0.42,
+            "bottom": 0.03,
+            "wspace": 0.44,
+            "hspace": 0.34,
         },
     )
     for row_i, (cid, tag) in enumerate(SHOWCASE_6):
@@ -266,8 +267,8 @@ def main() -> None:
         ax = axes[row_i, 0]
         f_xi, f_eta = tan_proj_arcmin(fld["ra"].to_numpy(float), fld["dec"].to_numpy(float), ra0, dec0)
         c_xi, c_eta = tan_proj_arcmin(cs["ra"].to_numpy(float), cs["dec"].to_numpy(float), ra0, dec0)
-        ax.scatter(f_xi, f_eta, s=3.5, c="0.78", alpha=0.55, rasterized=True)
-        ax.scatter(c_xi, c_eta, s=22, c="crimson", edgecolors="k", lw=0.3, zorder=4)
+        ax.scatter(f_xi, f_eta, s=4.0, c="0.78", alpha=0.55, rasterized=True)
+        ax.scatter(c_xi, c_eta, s=26, c="crimson", edgecolors="k", lw=0.35, zorder=4)
         cx, cy, a50, b50, ang = fit_50pct_ellipse(c_xi, c_eta)
         ell = Ellipse(
             (cx, cy),
@@ -276,7 +277,7 @@ def main() -> None:
             angle=ang,
             fill=False,
             edgecolor="#d95f02",
-            lw=1.4,
+            lw=1.6,
             ls="--",
             zorder=5,
         )
@@ -285,7 +286,6 @@ def main() -> None:
         ax.set_xlim(lim, -lim)
         ax.set_ylim(-lim, lim)
         ax.set_aspect("equal", adjustable="box")
-        # Place category badge in corner with fewest member stars
         corners = [
             (0.03, 0.94, "left", "top", lambda x, y: (x > 0.2 * lim) & (y > 0.45 * lim)),
             (0.97, 0.94, "right", "top", lambda x, y: (x < -0.2 * lim) & (y > 0.45 * lim)),
@@ -300,58 +300,64 @@ def main() -> None:
             transform=ax.transAxes,
             va=bva,
             ha=bha,
-            fontsize=7.1,
+            fontsize=7.0,
             fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="0.4", alpha=0.90),
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="0.4", alpha=0.90),
             zorder=6,
         )
         ax.set_title(
-            f"{cid} Sky | $b/a={sr['axis_ratio_ba']:.2f}$\n$r_{{50}}={r['r50_pc']:.1f}$ pc, "
-            f"$\\Sigma_{{\\rm ell}}/\\Sigma_{{\\rm 5D}}={sr['sigma_core_field_pm']:.1f}\\times$",
-            fontsize=7.1,
+            f"{cid} | $b/a={sr['axis_ratio_ba']:.2f}$\n$r_{{50}}={r['r50_pc']:.1f}$ pc, "
+            f"${sr['sigma_core_field_pm']:.1f}\\times$",
+            fontsize=9.1,
+            pad=3.5,
         )
-        ax.set_xlabel(r"$\xi$ (East, arcmin)", fontsize=7.5)
-        ax.set_ylabel(r"$\eta$ (North, arcmin)", fontsize=7.5)
-        ax.tick_params(labelsize=7.3)
-        ax.grid(True, alpha=0.2)
+        if row_i == nrows - 1:
+            ax.set_xlabel(r"$\xi$ (East, arcmin)", fontsize=9.8)
+        ax.set_ylabel(r"$\eta$ (arcmin)", fontsize=9.5)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.tick_params(labelsize=8.8)
 
         # (2) Gaia DR4 VPD panel highlighting DR4 RVS stars
         ax = axes[row_i, 1]
-        ax.scatter(fld["pmra"], fld["pmdec"], s=3.5, c="0.78", alpha=0.55, rasterized=True)
+        ax.scatter(fld["pmra"], fld["pmdec"], s=4.0, c="0.78", alpha=0.55, rasterized=True)
         has_rv = sub4.index.isin(ds["rv_ok_ids"])
-        ax.scatter(sub4.loc[~has_rv, "pmra"], sub4.loc[~has_rv, "pmdec"], s=20, c="navy", edgecolors="w", lw=0.25, zorder=4)
+        ax.scatter(sub4.loc[~has_rv, "pmra"], sub4.loc[~has_rv, "pmdec"], s=24, c="navy", edgecolors="w", lw=0.3, zorder=4)
         ax.scatter(
             sub4.loc[has_rv, "pmra"],
             sub4.loc[has_rv, "pmdec"],
-            s=42,
+            s=52,
             marker="*",
             c="#fdae61",
             edgecolors="k",
-            lw=0.45,
+            lw=0.5,
             zorder=5,
-            label="DR4 RVS ($\\sigma_{\\rm RV}\\leq 10$)",
+            label="DR4 RVS",
         )
         if row_i == 0:
-            ax.legend(loc="upper right", fontsize=6.8, frameon=True, framealpha=0.88, handletextpad=0.3)
+            ax.legend(loc="upper right", fontsize=8.0, frameon=True, framealpha=0.90, handletextpad=0.25)
         pmr0, pmd0 = ds["pmra4"], ds["pmdec4"]
         span = max(float(r["pm_disp_tot_masyr"]) * 7.5, 2.5)
         ax.set_xlim(pmr0 - span, pmr0 + span)
         ax.set_ylim(pmd0 - span, pmd0 + span)
         ax.set_aspect("equal", adjustable="box")
         ax.set_title(
-            f"DR4 VPD | $v_{{\\rm tan,4}}={ds['vtan4']:.2f}\\,\\mathrm{{km\\,s^{{-1}}}}$ ({ds['pm4_ratio']:.2f}$\\times$)\n"
-            f"RV=${ds['rv4_med']:+.1f}\\pm{ds['rv4_mad']:.1f}\\,\\mathrm{{km\\,s^{{-1}}}}$ ({ds['n_rv4_q10']})",
-            fontsize=7.0,
+            f"$v_{{\\rm t,4}}={ds['vtan4']:.1f}$ ({ds['pm4_ratio']:.2f}$\\times$)\n"
+            f"RV=${ds['rv4_med']:+.0f}\\pm{ds['rv4_mad']:.1f}$ ({ds['n_rv4_q10']})",
+            fontsize=9.1,
+            pad=3.5,
         )
-        ax.set_xlabel(r"$\mu_{\alpha*}$ ($\mathrm{mas\,yr^{-1}}$)", fontsize=7.5)
-        ax.set_ylabel(r"$\mu_\delta$ ($\mathrm{mas\,yr^{-1}}$)", fontsize=7.5)
-        ax.tick_params(labelsize=7.3)
-        ax.grid(True, alpha=0.2)
+        if row_i == nrows - 1:
+            ax.set_xlabel(r"$\mu_{\alpha*}$ ($\mathrm{mas\,yr^{-1}}$)", fontsize=9.8)
+        ax.set_ylabel(r"$\mu_\delta$", fontsize=9.5)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.tick_params(labelsize=8.8)
 
         # (3) CMD panel with clean continuous phase>=0 MIST v1.2 isochrone
         ax = axes[row_i, 2]
-        ax.scatter(fld["bp_rp"], fld["phot_g_mean_mag"], s=3.5, c="0.78", alpha=0.45, rasterized=True)
-        ax.scatter(cs["bp_rp"], cs["phot_g_mean_mag"], s=22, c="#1b9e77", edgecolors="k", lw=0.3, zorder=4)
+        ax.scatter(fld["bp_rp"], fld["phot_g_mean_mag"], s=4.0, c="0.78", alpha=0.45, rasterized=True)
+        ax.scatter(cs["bp_rp"], cs["phot_g_mean_mag"], s=26, c="#1b9e77", edgecolors="k", lw=0.35, zorder=4)
         key = (round(float(r["feh_iso"]), 2), round(float(r["log_age"]), 2))
         glo, ghi = float(cs["phot_g_mean_mag"].min()) - 1.0, float(cs["phot_g_mean_mag"].max()) + 0.5
         clo, chi = float(cs["bp_rp"].min()) - 0.4, float(cs["bp_rp"].max()) + 0.4
@@ -360,19 +366,22 @@ def main() -> None:
             ic_o = ic + K_BPRP * float(r["av_iso"])
             ig_o = ig + float(r["dm_iso"]) + K_G * float(r["av_iso"])
             vis = (ig_o >= glo) & (ig_o <= ghi) & (ic_o >= clo) & (ic_o <= chi)
-            ax.plot(ic_o[vis], ig_o[vis], color="crimson", lw=1.75, zorder=5)
+            ax.plot(ic_o[vis], ig_o[vis], color="crimson", lw=2.0, zorder=5)
         ax.set_xlim(clo, chi)
         ax.set_ylim(ghi, glo)
         age_s = fmt_age_title(float(r["age_gyr"]))
         ax.set_title(
-            f"CMD | {age_s}, $d={r['dist_iso_kpc']:.2f}$ kpc, "
-            f"$\\Delta c={r['cmd_resid_mag']:.3f}$ mag ($p={sr['p_cmd_perm']:.4f}$)",
-            fontsize=8.0,
+            f"{age_s}, $d={r['dist_iso_kpc']:.2f}$ kpc\n"
+            f"$\\Delta c={r['cmd_resid_mag']:.3f}$ ($p={sr['p_cmd_perm']:.4f}$)",
+            fontsize=9.2,
+            pad=3.5,
         )
-        ax.set_xlabel(r"$G_{\rm BP} - G_{\rm RP}$ (mag)", fontsize=7.5)
-        ax.set_ylabel(r"$G$ (mag)", fontsize=7.5)
-        ax.tick_params(labelsize=7.3)
-        ax.grid(True, alpha=0.2)
+        if row_i == nrows - 1:
+            ax.set_xlabel(r"$G_{\rm BP} - G_{\rm RP}$ (mag)", fontsize=9.8)
+        ax.set_ylabel(r"$G$ (mag)", fontsize=9.5)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.tick_params(labelsize=8.8)
 
     out_png = FIGS / "dr3_extended_and_sso_showcase.png"
     fig.savefig(out_png, bbox_inches="tight")

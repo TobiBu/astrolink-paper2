@@ -106,6 +106,8 @@ REFS: list[dict[str, object]] = [
     {"key": "Delchambre2023", "doi": "10.1051/0004-6361/202243423"},
     {"key": "Buder2021", "doi": "10.1093/mnras/stab1242"},
     {"key": "GaiaDR4_2026", "arxiv": "2612.06191"},
+    {"key": "GaiaDR4_Clusters2026", "arxiv": "2612.03738"},
+    {"key": "Shipp2026", "arxiv": "2612.06135"},
 ]
 
 JOURNAL_ABBREV: dict[str, str] = {

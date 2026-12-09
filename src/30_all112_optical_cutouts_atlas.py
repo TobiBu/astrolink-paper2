@@ -612,6 +612,14 @@ def main() -> None:
 
     print(f"Saved combined Zenodo PDF atlas: {zen_pdf} ({zen_pdf.stat().st_size / (1024*1024):.2f} MB)", flush=True)
 
+    # Also render a compact single-page 6x5 (30-panel) Sheet 1 for the paper Appendix
+    # (all 26 Gold-6D + top 4 Gold-5D; full 97-cluster 4-sheet atlas is online / on Zenodo).
+    p1_30 = FIG_DIR / "dr3_optical_atlas_p1_30.jpg"
+    sub30 = targets.iloc[0:30].reset_index(drop=True)
+    fig30 = render_sheet(sub30, imgs, fovs, mem_by_cid, 6, 5, p1_30, dpi=190)
+    plt.close(fig30)
+    print(f"Saved single-page 6x5 Appendix atlas sheet: {p1_30.name} (30 panels, {p1_30.stat().st_size / 1024:.0f} KB)", flush=True)
+
 
 if __name__ == "__main__":
     main()

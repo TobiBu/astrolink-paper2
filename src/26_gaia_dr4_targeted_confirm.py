@@ -737,7 +737,6 @@ def make_confirmation_figure(summary: pd.DataFrame, out_png: Path) -> None:
     ax.set_ylabel(r"Gaia DR4 $\sigma_\mu$ ($\mathrm{mas\,yr^{-1}}$)")
     ax.set_title("(a) Proper-motion coherence: DR3 vs. DR4")
     ax.legend(frameon=True, facecolor="white", framealpha=0.88, fontsize=7.6, loc="lower right")
-    ax.grid(alpha=0.25, which="both")
 
     # (b) Proper-motion expansion ratio vs median G magnitude (the sharp G ~ 18.6 Eddington boundary!)
     ax = axes[0, 1]
@@ -768,7 +767,6 @@ def make_confirmation_figure(summary: pd.DataFrame, out_png: Path) -> None:
     med_plx_err = float(summary["plx_err_ratio"].median())
     ax.set_title(rf"(b) Noise-truncation horizon (med. err. ratios: $\sigma_\mu$ = {med_pm_err:.2f}, $\sigma_\varpi$ = {med_plx_err:.2f})")
     ax.legend(frameon=True, facecolor="white", framealpha=0.88, fontsize=7.6, loc="upper left")
-    ax.grid(alpha=0.25, which="both")
 
     # (c) Newly unlocked DR4 RVS radial velocities
     ax = axes[1, 0]
@@ -800,7 +798,6 @@ def make_confirmation_figure(summary: pd.DataFrame, out_png: Path) -> None:
     ax.set_ylabel(r"$N_{\rm RVS}$ in Gaia DR4")
     ax.set_title(rf"(c) Gaia DR4 RVS radial-velocity gain ({int(summary['n_rvs_dr3'].sum())} $\to$ {int(summary['n_rvs_dr4'].sum())} stars)")
     ax.legend(frameon=False, fontsize=8.0, loc="lower right")
-    ax.grid(alpha=0.25)
 
     # (d) Gaia DR4 6D kinematic plane: intrinsic v_tan,DR4 vs quality-cut RV dispersion (UNCLIPPED!)
     ax = axes[1, 1]
@@ -851,7 +848,6 @@ def make_confirmation_figure(summary: pd.DataFrame, out_png: Path) -> None:
     ax.set_ylabel(r"Gaia DR4 $\sigma_{\rm RV}$ ($\sigma_{\rm err} \leq 10\,\mathrm{km\,s^{-1}}$) ($\mathrm{km\,s^{-1}}$)")
     ax.set_title(r"(d) 6D kinematic verification in Gaia DR4 ($N_{\rm RVS,q10} \geq 3$)")
     ax.legend(frameon=True, facecolor="white", framealpha=0.88, fontsize=7.4, loc="upper right")
-    ax.grid(alpha=0.25)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png, bbox_inches="tight")

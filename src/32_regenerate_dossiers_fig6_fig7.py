@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 import pandas as pd
 
@@ -57,16 +58,16 @@ def build_dossier_grid(
     fig, axes = plt.subplots(
         nrows,
         3,
-        figsize=(9.5, 3.02 * nrows),
-        dpi=175,
+        figsize=(6.4, 2.08 * nrows),
+        dpi=220,
         gridspec_kw={
-            "width_ratios": [1.0, 1.0, 1.55],
-            "left": 0.06,
+            "width_ratios": [1.0, 1.0, 1.38],
+            "left": 0.08,
             "right": 0.99,
             "top": 0.985,
-            "bottom": 0.025,
-            "wspace": 0.25,
-            "hspace": 0.42,
+            "bottom": 0.03,
+            "wspace": 0.44,
+            "hspace": 0.34,
         },
     )
     for row_i, cid in enumerate(cids):
@@ -84,8 +85,8 @@ def build_dossier_grid(
         ax = axes[row_i, 0]
         f_xi, f_eta = tan_proj_arcmin(fld["ra"].to_numpy(float), fld["dec"].to_numpy(float), ra0, dec0)
         c_xi, c_eta = tan_proj_arcmin(cs["ra"].to_numpy(float), cs["dec"].to_numpy(float), ra0, dec0)
-        ax.scatter(f_xi, f_eta, s=3.5, c="0.78", alpha=0.55, rasterized=True)
-        ax.scatter(c_xi, c_eta, s=22, c="crimson", edgecolors="k", lw=0.3, zorder=4)
+        ax.scatter(f_xi, f_eta, s=4.0, c="0.78", alpha=0.55, rasterized=True)
+        ax.scatter(c_xi, c_eta, s=26, c="crimson", edgecolors="k", lw=0.35, zorder=4)
         lim = max(float(r["r90_arcmin"]) * 1.35, 18.0)
         ax.set_xlim(lim, -lim)
         ax.set_ylim(-lim, lim)
@@ -95,44 +96,49 @@ def build_dossier_grid(
             ul_pfx = ">" if bool(sr.get("contrast_is_lower_limit", False)) else ""
             sv_s = f"{ul_pfx}{sv:.0f}" if sv >= 10.0 else f"{ul_pfx}{sv:.1f}"
             ax.set_title(
-                f"{cid} Sky\n$r_{{50}}={r['r50_arcmin']:.1f}'$ ({r['r50_pc']:.1f} pc), "
+                f"{cid} | $r_{{50}}={r['r50_pc']:.1f}$ pc\n"
                 f"$\\Sigma_{{\\rm ell}}/\\Sigma_{{\\rm 5D}}={sv_s}\\times$",
-                fontsize=7.1,
+                fontsize=9.2,
+                pad=3.5,
             )
         else:
             ax.set_title(
-                f"{cid} Sky | $r_{{50}}={r['r50_arcmin']:.1f}'$\n$(l,b)=({r['glon_deg']:.1f}^\\circ,{r['glat_deg']:+.1f}^\\circ)$",
-                fontsize=7.1,
+                f"{cid} | $r_{{50}}={r['r50_arcmin']:.1f}'$\n$({r['glon_deg']:.1f}^\\circ,{r['glat_deg']:+.1f}^\\circ)$",
+                fontsize=9.2,
+                pad=3.5,
             )
-        ax.set_xlabel(r"$\xi$ (East, arcmin)", fontsize=7.5)
-        ax.set_ylabel(r"$\eta$ (North, arcmin)", fontsize=7.5)
-        ax.tick_params(labelsize=7.3)
-        ax.grid(True, alpha=0.2)
+        if row_i == nrows - 1:
+            ax.set_xlabel(r"$\xi$ (East, arcmin)", fontsize=9.8)
+        ax.set_ylabel(r"$\eta$ (arcmin)", fontsize=9.5)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.tick_params(labelsize=8.8)
 
         # (2) VPD panel (equal aspect; show DR4 PM + 6 DR4 RVS giants for 1-2070!)
         ax = axes[row_i, 1]
-        ax.scatter(fld["pmra"], fld["pmdec"], s=3.5, c="0.78", alpha=0.55, rasterized=True)
+        ax.scatter(fld["pmra"], fld["pmdec"], s=4.0, c="0.78", alpha=0.55, rasterized=True)
         if cid == "1-2070":
             sub4 = dr4_idx.loc[dr4_idx.index.intersection(cs["source_id"].tolist())]
             has_rv4 = sub4["radial_velocity"].notna()
-            ax.scatter(sub4.loc[~has_rv4, "pmra"], sub4.loc[~has_rv4, "pmdec"], s=20, c="navy", edgecolors="w", lw=0.25, zorder=4)
+            ax.scatter(sub4.loc[~has_rv4, "pmra"], sub4.loc[~has_rv4, "pmdec"], s=24, c="navy", edgecolors="w", lw=0.3, zorder=4)
             ax.scatter(
                 sub4.loc[has_rv4, "pmra"], sub4.loc[has_rv4, "pmdec"],
-                s=46, marker="*", c="#fdae61", edgecolors="k", lw=0.45, zorder=5,
-                label="6 DR4 RVS giants",
+                s=58, marker="*", c="#fdae61", edgecolors="k", lw=0.5, zorder=5,
+                label="6 DR4 RVS",
             )
-            ax.legend(loc="upper right", fontsize=6.7, frameon=True, framealpha=0.88, handletextpad=0.3)
+            ax.legend(loc="upper right", fontsize=8.0, frameon=True, framealpha=0.90, handletextpad=0.25)
             pmr0, pmd0 = float(sub4["pmra"].median()), float(sub4["pmdec"].median())
             span = 2.5
             ax.set_xlim(pmr0 - span, pmr0 + span)
             ax.set_ylim(pmd0 - span, pmd0 + span)
             ax.set_aspect("equal", adjustable="box")
             ax.set_title(
-                f"DR4 VPD | $\\mu=({pmr0:+.2f},{pmd0:+.2f})\\,\\mathrm{{mas\\,yr^{{-1}}}}$\nDR4 RV=$+128.3\\pm11.6\\,\\mathrm{{km\\,s^{{-1}}}}$ (6)",
-                fontsize=7.0,
+                f"DR4 VPD\nRV=$+128\\pm12$ (6)",
+                fontsize=9.2,
+                pad=3.5,
             )
         else:
-            ax.scatter(cs["pmra"], cs["pmdec"], s=22, c="navy", edgecolors="w", lw=0.25, zorder=4)
+            ax.scatter(cs["pmra"], cs["pmdec"], s=26, c="navy", edgecolors="w", lw=0.3, zorder=4)
             pmr0, pmd0 = float(r["pmra_med_masyr"]), float(r["pmdec_med_masyr"])
             span = max(float(r["pm_disp_tot_masyr"]) * 7.0, 2.5)
             ax.set_xlim(pmr0 - span, pmr0 + span)
@@ -140,41 +146,44 @@ def build_dossier_grid(
             ax.set_aspect("equal", adjustable="box")
             nrv = int(r["n_spec_rv"])
             if nrv >= 2:
-                rv_s = f"RV=${r['spec_rv_med']:+.1f}\\pm{r['spec_rv_mad']:.1f}\\,\\mathrm{{km\\,s^{{-1}}}}$ ({nrv})"
+                rv_s = f"RV=${r['spec_rv_med']:+.0f}\\pm{r['spec_rv_mad']:.1f}$ ({nrv})"
             elif nrv == 1:
-                rv_s = f"1 RV=${r['spec_rv_med']:+.1f}\\,\\mathrm{{km\\,s^{{-1}}}}$"
+                rv_s = f"1 RV=${r['spec_rv_med']:+.1f}$"
             else:
-                rv_s = "No RV yet"
+                rv_s = "No DR3 RV"
             if mode == "gold":
                 ax.set_title(
-                    f"VPD | $\\sigma_{{v,\\rm tan}}={r['vtan_disp_kms']:.2f}\\,\\mathrm{{km\\,s^{{-1}}}}$, $f_{{\\rm bg}}={100*sr['f_contam_r50']:.0f}\\%$\n{rv_s}",
-                    fontsize=7.0,
+                    f"$\\sigma_{{v,\\rm t}}={r['vtan_disp_kms']:.1f}$, $f_{{\\rm bg}}={100*sr['f_contam_r50']:.0f}\\%$\n{rv_s}",
+                    fontsize=9.1,
+                    pad=3.5,
                 )
             else:
                 ax.set_title(
-                    f"VPD | $\\mu=({pmr0:+.2f},{pmd0:+.2f})$, $\\sigma_\\mu={r['pm_disp_tot_masyr']:.2f}\\,\\mathrm{{mas\\,yr^{{-1}}}}$\n{rv_s}",
-                    fontsize=7.0,
+                    f"$\\sigma_\\mu={r['pm_disp_tot_masyr']:.2f}\\,\\mathrm{{mas\\,yr^{{-1}}}}$\n{rv_s}",
+                    fontsize=9.1,
+                    pad=3.5,
                 )
-        ax.set_xlabel(r"$\mu_{\alpha*}$ ($\mathrm{mas\,yr^{-1}}$)", fontsize=7.5)
-        ax.set_ylabel(r"$\mu_\delta$ ($\mathrm{mas\,yr^{-1}}$)", fontsize=7.5)
-        ax.tick_params(labelsize=7.3)
-        ax.grid(True, alpha=0.2)
+        if row_i == nrows - 1:
+            ax.set_xlabel(r"$\mu_{\alpha*}$ ($\mathrm{mas\,yr^{-1}}$)", fontsize=9.8)
+        ax.set_ylabel(r"$\mu_\delta$", fontsize=9.5)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.tick_params(labelsize=8.8)
 
         # (3) CMD panel with clean continuous phase>=0 MIST v1.2 isochrone
         ax = axes[row_i, 2]
-        ax.scatter(fld["bp_rp"], fld["phot_g_mean_mag"], s=3.5, c="0.78", alpha=0.45, rasterized=True)
-        ax.scatter(cs["bp_rp"], cs["phot_g_mean_mag"], s=22, c="#1b9e77", edgecolors="k", lw=0.3, zorder=4)
+        ax.scatter(fld["bp_rp"], fld["phot_g_mean_mag"], s=4.0, c="0.78", alpha=0.45, rasterized=True)
+        ax.scatter(cs["bp_rp"], cs["phot_g_mean_mag"], s=26, c="#1b9e77", edgecolors="k", lw=0.35, zorder=4)
         key = (round(float(r["feh_iso"]), 2), round(float(r["log_age"]), 2))
         glo, ghi = float(cs["phot_g_mean_mag"].min()) - 1.0, float(cs["phot_g_mean_mag"].max()) + 0.5
         clo, chi = float(cs["bp_rp"].min()) - 0.4, float(cs["bp_rp"].max()) + 0.4
         if cid == "1-2070":
-            # Show grid-capped 10.9 kpc pipeline fit (dotted) alongside extended 25 kpc Sgr fit (crimson)
             if key in iso_pts:
                 ic, ig = iso_pts[key]
                 ic_o = ic + K_BPRP * float(r["av_iso"])
                 ig_o = ig + float(r["dm_iso"]) + K_G * float(r["av_iso"])
                 vis = (ig_o >= glo) & (ig_o <= ghi) & (ic_o >= clo) & (ic_o <= chi)
-                ax.plot(ic_o[vis], ig_o[vis], color="0.35", ls=":", lw=1.2, zorder=4, label="Grid-capped 10.9 kpc")
+                ax.plot(ic_o[vis], ig_o[vis], color="0.35", ls=":", lw=1.4, zorder=4, label="10.9 kpc cap")
             sgr_key = (-1.0, 10.0)
             if sgr_key in iso_pts:
                 ic, ig = iso_pts[sgr_key]
@@ -182,11 +191,12 @@ def build_dossier_grid(
                 ic_o = ic + K_BPRP * av_sgr
                 ig_o = ig + dm_sgr + K_G * av_sgr
                 vis = (ig_o >= glo) & (ig_o <= ghi) & (ic_o >= clo) & (ic_o <= chi)
-                ax.plot(ic_o[vis], ig_o[vis], color="crimson", lw=1.75, zorder=5, label="Sgr 26.5 kpc (10 Gyr)")
-            ax.legend(loc="lower left", fontsize=6.5, frameon=True, framealpha=0.88)
+                ax.plot(ic_o[vis], ig_o[vis], color="crimson", lw=2.0, zorder=5, label="Sgr 26.5 kpc")
+            ax.legend(loc="lower left", fontsize=7.8, frameon=True, framealpha=0.90)
             ax.set_title(
-                r"CMD | 10 Gyr, $d=26.5$ kpc (Sgr), $\Delta c=0.027$ mag (3 BHB)",
-                fontsize=8.0,
+                r"10 Gyr, $d=26.5$ kpc (Sgr)" + "\n" + r"$\Delta c=0.027$ mag (3 BHB)",
+                fontsize=9.2,
+                pad=3.5,
             )
         else:
             if key in iso_pts:
@@ -194,26 +204,30 @@ def build_dossier_grid(
                 ic_o = ic + K_BPRP * float(r["av_iso"])
                 ig_o = ig + float(r["dm_iso"]) + K_G * float(r["av_iso"])
                 vis = (ig_o >= glo) & (ig_o <= ghi) & (ic_o >= clo) & (ic_o <= chi)
-                ax.plot(ic_o[vis], ig_o[vis], color="crimson", lw=1.75, zorder=5)
+                ax.plot(ic_o[vis], ig_o[vis], color="crimson", lw=2.0, zorder=5)
             age_s = fmt_age_title(float(r["age_gyr"]))
             if mode == "gold":
                 ax.set_title(
-                    f"CMD | {age_s}, $d={r['dist_iso_kpc']:.2f}$ kpc, "
-                    f"$\\Delta c={r['cmd_resid_mag']:.3f}$ mag ($p={sr['p_cmd_perm']:.4f}$)",
-                    fontsize=8.1,
+                    f"{age_s}, $d={r['dist_iso_kpc']:.2f}$ kpc\n"
+                    f"$\\Delta c={r['cmd_resid_mag']:.3f}$ ($p={sr['p_cmd_perm']:.4f}$)",
+                    fontsize=9.2,
+                    pad=3.5,
                 )
             else:
                 ax.set_title(
-                    f"CMD | {age_s}, $d={r['dist_iso_kpc']:.1f}$ kpc, $Z_G={r['zg_iso_kpc']:+.1f}$ kpc, "
+                    f"{age_s}, $d={r['dist_iso_kpc']:.1f}$ kpc, $Z={r['zg_iso_kpc']:+.1f}$\n"
                     f"$\\Delta c={r['cmd_resid_mag']:.3f}$ mag",
-                    fontsize=8.1,
+                    fontsize=9.2,
+                    pad=3.5,
                 )
         ax.set_xlim(clo, chi)
         ax.set_ylim(ghi, glo)
-        ax.set_xlabel(r"$G_{\rm BP} - G_{\rm RP}$ (mag)", fontsize=7.5)
-        ax.set_ylabel(r"$G$ (mag)", fontsize=7.5)
-        ax.tick_params(labelsize=7.3)
-        ax.grid(True, alpha=0.2)
+        if row_i == nrows - 1:
+            ax.set_xlabel(r"$G_{\rm BP} - G_{\rm RP}$ (mag)", fontsize=9.8)
+        ax.set_ylabel(r"$G$ (mag)", fontsize=9.5)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+        ax.tick_params(labelsize=8.8)
 
     fig.savefig(out_png, bbox_inches="tight")
     plt.close(fig)

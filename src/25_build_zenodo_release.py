@@ -528,7 +528,7 @@ def main() -> None:
                 {
                     "name": "Oliver, William H.",
                     "affiliation": "Interdisciplinary Center for Scientific Computing (IWR), Universität Heidelberg",
-                    "orcid": "0000-0002-7060-9693",
+                    "orcid": "0009-0008-1180-537X",
                 },
             ],
             "license": "cc-by-4.0",

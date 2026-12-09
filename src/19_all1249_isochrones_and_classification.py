@@ -73,13 +73,138 @@ def eval_loss_fast(
     return loss
 
 
+def plot_fig1_census(df: pd.DataFrame) -> None:
+    fig = plt.figure(figsize=(15.8, 10.8), dpi=200)
+    tier_palette = {
+        "Tier1_New_Discovery": ("#1b9e77", "*", 82, "Tier 1: New discovery candidates"),
+        "Tier2_Promising": ("#386cb0", "o", 26, "Tier 2: Promising halo/disc"),
+        "Known_Parent_Substructure": ("#e7298a", "^", 26, "Known-parent substructure"),
+        "Known_Cluster": ("#7570b3", "s", 24, "Known matched catalogues"),
+        "Extragalactic": ("#d95f02", "D", 26, "Extragalactic contaminants"),
+        "Uninteresting": ("#bdbdbd", ".", 16, "Field / dust / galaxy-disc artefacts"),
+    }
+
+    ax = fig.add_subplot(2, 2, 1, projection="mollweide")
+    l_wrap = ((df["glon_deg"] + 180.0) % 360.0) - 180.0
+    l_rad = -np.radians(l_wrap)
+    b_rad = np.radians(df["glat_deg"])
+    for tier in ["Uninteresting", "Extragalactic", "Known_Cluster", "Known_Parent_Substructure", "Tier2_Promising", "Tier1_New_Discovery"]:
+        m_t = df["discovery_tier"] == tier
+        col, mk, sz, pretty = tier_palette[tier]
+        ax.scatter(
+            l_rad[m_t], b_rad[m_t], c=col, marker=mk, s=sz * 0.72,
+            alpha=0.84 if tier != "Uninteresting" else 0.42,
+            edgecolors="k" if tier == "Tier1_New_Discovery" else "none", lw=0.35,
+            label=f"{pretty} ({int(m_t.sum())})",
+        )
+    ax.set_xticks(np.radians([-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150]))
+    ax.set_xticklabels([r"$150^\circ$", r"$120^\circ$", r"$90^\circ$", r"$60^\circ$", r"$30^\circ$", r"$0^\circ$", r"$330^\circ$", r"$300^\circ$", r"$270^\circ$", r"$240^\circ$", r"$210^\circ$"], fontsize=7.2)
+    for lbl in ax.get_xticklabels():
+        lbl.set_bbox(dict(facecolor="white", edgecolor="none", alpha=0.72, pad=0.8))
+    ax.tick_params(axis="y", labelsize=7.5)
+    ax.set_title(f"(a) Galactic distribution of all {len(df):,} uncatalogued structures", pad=12, fontsize=11)
+    ax.legend(fontsize=7.2, loc="lower center", bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=True, framealpha=0.92)
+
+    ax = fig.add_subplot(2, 2, 2)
+    vc = df["master_class"].value_counts()
+    cls_pretty = {
+        "new_cluster_6d_confirmed": "Tier 1: 6D RV-confirmed",
+        "new_cluster_5d_isochrone": "Tier 1: 5D isochrone-locked",
+        "new_candidate_cold_pair_or_stream": "Tier 2: Cold RV pairs / streams",
+        "new_candidate_halo_or_distant": "Tier 2: Halo / distant",
+        "new_candidate_disk_oc": "Tier 2: Moderate disc",
+        "known_missed_catalog": "Known catalogues (Theia/legacy)",
+        "nested_known_parent_substructure": "Nested parent substructure",
+        "extragalactic_contaminant": "Extragalactic QSOs / galaxies",
+        "galaxy_footprint_artifact": "Galaxy-disc crowding artefacts",
+        "hot_field_overdensity": "RV-hot halo fields (>35 km/s)",
+        "loose_field_or_extinction": "Loose field / dust fluctuations",
+        "weak_cmd_or_field_fluctuation": "Weak / unstructured CMDs",
+    }
+    cls_colors = {
+        "new_cluster_6d_confirmed": "#006d2c",
+        "new_cluster_5d_isochrone": "#2ca25f",
+        "new_candidate_cold_pair_or_stream": "#2b8cbe",
+        "new_candidate_halo_or_distant": "#74a9cf",
+        "new_candidate_disk_oc": "#6baed6",
+        "known_missed_catalog": "#7570b3",
+        "nested_known_parent_substructure": "#e7298a",
+        "extragalactic_contaminant": "#d95f02",
+        "galaxy_footprint_artifact": "#fd8d3c",
+        "hot_field_overdensity": "#e31a1c",
+        "loose_field_or_extinction": "#969696",
+        "weak_cmd_or_field_fluctuation": "#cccccc",
+    }
+    y_pos = np.arange(len(vc))
+    ax.barh(y_pos, vc.values, color=[cls_colors.get(k, "gray") for k in vc.index], edgecolor="k", lw=0.5)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels([cls_pretty.get(k, k) for k in vc.index], fontsize=8.3)
+    ax.invert_yaxis()
+    for i, v in enumerate(vc.values):
+        ax.text(v + 6, i, f"{v} ({100*v/len(df):.1f}%)", va="center", fontsize=8.0)
+    ax.set_xlim(0, vc.values.max() * 1.26)
+    ax.set_xlabel(f"Number of structures (Total = {len(df):,})")
+    ax.set_title(f"(b) Physical sub-classification of all {len(df):,} structures", fontsize=11)
+
+    ax = fig.add_subplot(2, 2, 3)
+    mw = df[df["cmd_resid_mag"].notna() & df["pm_disp_tot_masyr"].notna()].copy()
+    for tier in ["Uninteresting", "Known_Parent_Substructure", "Known_Cluster", "Tier2_Promising", "Tier1_New_Discovery"]:
+        sub = mw[mw["discovery_tier"] == tier]
+        col, mk, sz, pretty = tier_palette[tier]
+        if not sub.empty:
+            ax.scatter(
+                sub["pm_disp_tot_masyr"], sub["cmd_resid_mag"], c=col, marker=mk, s=sz * 0.72,
+                alpha=0.78 if tier != "Uninteresting" else 0.35,
+                edgecolors="k" if tier == "Tier1_New_Discovery" else "none", lw=0.35,
+                label=f"{pretty} ({len(sub)})",
+            )
+    ax.axvline(0.55, ls="--", lw=0.9, c="darkgreen", alpha=0.65)
+    ax.axhline(0.075, ls="--", lw=0.9, c="darkgreen", alpha=0.65)
+    ax.set_xscale("log")
+    ax.set_ylim(0, 0.35)
+    ax.set_xlabel(r"Gaia DR3 proper-motion dispersion $\sigma_\mu$ ($\mathrm{mas\,yr^{-1}}$)")
+    ax.set_ylabel(r"MIST v1.2 median CMD residual $\Delta c$ (mag)")
+    ax.set_title(f"(c) Phase-space & isochrone tightness ({len(mw):,} MIST-fitted structures)", fontsize=11)
+    ax.legend(fontsize=7.3, loc="upper left", framealpha=0.92)
+
+    ax = fig.add_subplot(2, 2, 4)
+    for tier in ["Uninteresting", "Extragalactic", "Known_Cluster", "Known_Parent_Substructure", "Tier2_Promising", "Tier1_New_Discovery"]:
+        sub = df[df["discovery_tier"] == tier]
+        col, mk, sz, pretty = tier_palette[tier]
+        if not sub.empty:
+            ax.scatter(
+                sub["n_stars"], sub["significance_S"], c=col, marker=mk, s=sz * 0.72,
+                alpha=0.80 if tier != "Uninteresting" else 0.38,
+                edgecolors="k" if tier == "Tier1_New_Discovery" else "none", lw=0.35,
+                label=f"{pretty} ({len(sub)})",
+            )
+    ax.axhline(3.8, ls=":", lw=0.9, c="0.35", alpha=0.8, label=r"Paper I threshold ($S = 3.8\sigma$)")
+    ax.set_xscale("log")
+    ax.set_xlim(2.5, 25000)
+    ax.set_ylim(3.55, 12.8)
+    ax.set_xlabel(r"Hierarchical membership count $N_*$")
+    ax.set_ylabel(r"AstroLink detection significance $S$ ($\sigma$)")
+    ax.set_title(f"(d) Detection significance vs. richness (all {len(df):,} structures)", fontsize=11)
+    ax.legend(fontsize=7.2, loc="upper left", framealpha=0.92)
+
+    plt.subplots_adjust(wspace=0.52, hspace=0.38)
+    fig.savefig(FIG_DIR / "dr3_all1249_census_overview.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--reclassify-only", action="store_true", help="Reuse cached MIST fits from dr3_all1249_master_vetted.parquet.")
+    parser.add_argument("--plot-only", action="store_true", help="Only regenerate Fig. 1 from cached dr3_all1249_master_vetted.parquet.")
     args = parser.parse_args()
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    if args.plot_only:
+        df_cached = pd.read_parquet(PROC_DIR / "dr3_all1249_master_vetted.parquet")
+        plot_fig1_census(df_cached)
+        print(f"Saved {FIG_DIR / 'dr3_all1249_census_overview.png'} (plot-only)", flush=True)
+        return
 
     # -------------------------------------------------------------------------
     # 1. Load & Merge ALL 1,249 cluster tables
@@ -569,7 +694,6 @@ def main() -> None:
     ax.tick_params(axis="y", labelsize=7.5)
     ax.set_title(f"(a) Galactic distribution of all {len(df):,} uncatalogued structures", pad=12, fontsize=11)
     ax.legend(fontsize=7.2, loc="lower center", bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=True, framealpha=0.92)
-    ax.grid(True, alpha=0.28)
 
     # (b) Breakdown Bar Chart by Master Class (human-readable labels)
     ax = fig.add_subplot(2, 2, 2)
@@ -612,7 +736,6 @@ def main() -> None:
     ax.set_xlim(0, vc.values.max() * 1.26)
     ax.set_xlabel(f"Number of structures (Total = {len(df):,})")
     ax.set_title(f"(b) Physical sub-classification of all {len(df):,} structures", fontsize=11)
-    ax.grid(True, axis="x", alpha=0.25)
 
     # (c) CMD Residual vs PM Dispersion (all MIST-fitted clusters, including nested)
     ax = fig.add_subplot(2, 2, 3)
@@ -635,7 +758,6 @@ def main() -> None:
     ax.set_ylabel(r"MIST v1.2 median CMD residual $\Delta c$ (mag)")
     ax.set_title(f"(c) Phase-space & isochrone tightness ({len(mw):,} MIST-fitted structures)", fontsize=11)
     ax.legend(fontsize=7.3, loc="upper left", framealpha=0.92)
-    ax.grid(True, which="both", alpha=0.25)
 
     # (d) Detection significance S vs. hierarchical membership N_stars across all 1,409 structures
     ax = fig.add_subplot(2, 2, 4)
@@ -657,7 +779,6 @@ def main() -> None:
     ax.set_ylabel(r"AstroLink detection significance $S$ ($\sigma$)")
     ax.set_title(f"(d) Detection significance vs. richness (all {len(df):,} structures)", fontsize=11)
     ax.legend(fontsize=7.2, loc="upper left", framealpha=0.92)
-    ax.grid(True, which="both", alpha=0.25)
 
     plt.subplots_adjust(wspace=0.52, hspace=0.38)
     fig.savefig(FIG_DIR / "dr3_all1249_census_overview.png", bbox_inches="tight")
@@ -705,7 +826,6 @@ def main() -> None:
             ax.set_xlabel("Gaia (BP - RP) [mag]", fontsize=7.5)
             ax.set_ylabel("Gaia G [mag]", fontsize=7.5)
             ax.tick_params(labelsize=7.0)
-            ax.grid(True, alpha=0.25)
         for ax in axes.ravel()[len(brand_new):]:
             ax.axis("off")
         fig.suptitle("Top 16 Newly Uncovered Tier-1 Star Clusters from the Full All-1,249 Census (Beyond Initial Showcase)", fontsize=13.2, y=1.005)

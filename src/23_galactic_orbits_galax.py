@@ -279,7 +279,6 @@ def main() -> None:
     ax.set_ylabel(r"Total orbital energy $E$ ($10^5\ \mathrm{km}^2\ \mathrm{s}^{-2}$)")
     ax.set_title("(a) Integrals of motion ($E$–$L_Z$) in MilkyWayPotential2022")
     ax.legend(fontsize=7.1, loc="lower right")
-    ax.grid(True, alpha=0.25)
 
     # (b) Orbital Eccentricity e vs Maximum Vertical Height z_max
     ax = axes[0, 1]
@@ -312,7 +311,6 @@ def main() -> None:
     ax.set_ylabel(r"Maximum vertical excursion $z_{\max}$ (kpc)")
     ax.set_title("(b) Orbital eccentricity vs. maximum vertical excursion")
     ax.legend(fontsize=7.1, loc="lower right")
-    ax.grid(True, which="both", alpha=0.25)
 
     # (c) Meridional (R, Z) Orbit Trajectories (+/- 500 Myr) for Flagship Gold vs Frontier
     ax = axes[1, 0]
@@ -340,7 +338,6 @@ def main() -> None:
     ax.set_ylabel("Vertical Height $Z$ (kpc)")
     ax.set_title(r"(c) Meridional $(R, Z)$ Orbits ($\pm 500$ Myr in MilkyWayPotential2022)")
     ax.legend(fontsize=7.0, loc="upper left", ncol=1)
-    ax.grid(True, alpha=0.25)
 
     # (d) Top-Down (X, Y) Galactic Plane Orbits (+/- 300 Myr)
     ax = axes[1, 1]
@@ -362,7 +359,6 @@ def main() -> None:
     ax.set_ylabel("Galactocentric $Y$ (kpc)")
     ax.set_title(r"(d) Top-down $(X, Y)$ Galactic plane orbits ($\pm 300$ Myr)")
     ax.legend(fontsize=7.0, loc="upper right", ncol=2)
-    ax.grid(True, alpha=0.25)
 
     plt.tight_layout()
     fig.savefig(FIG_DIR / "dr3_galactic_orbits_galax.png", bbox_inches="tight")
